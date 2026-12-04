@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bounded exhaustive formal invariant checker for skills/pr-demo-walkthrough/scripts/code_beats.py.
 
-  python3 .agents/skills/verify-beats-formal/scripts/verify_beats_invariants.py [--help]
+  python3 .agents/skills/verify-beats-formal/scripts/verify-beats-invariants.py [--help]
 
 Imports validate_step_visuals, is_mostly_added, match_phrase_time, and resolve_beats
 directly from code_beats.py and checks 6 invariants (I1-I6) across generated state spaces.
