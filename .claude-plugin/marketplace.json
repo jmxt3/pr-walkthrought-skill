@@ -1,0 +1,14 @@
+{
+  "name": "pr-walkthrough-skill",
+  "description": "PR demo walkthroughs: evidence, report and narrated video for any pull request.",
+  "owner": {
+    "name": "João Machete"
+  },
+  "plugins": [
+    {
+      "name": "pr-demo-walkthrough",
+      "source": "./",
+      "description": "Turns a PR into a demo: Playwright screenshots with red markers, a How to test / Prove report (MD, HTML, PDF) and a narrated, captioned walkthrough video."
+    }
+  ]
+}

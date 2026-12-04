@@ -1,0 +1,7 @@
+interface:
+  display_name: "PR Demo Walkthrough"
+  short_description: "Report + narrated video that proves what your PR does"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  brand_color: "#E11D48"
+  default_prompt: "Build a demo walkthrough of my current branch: capture evidence, mark where to look, and produce the report and the narrated video."

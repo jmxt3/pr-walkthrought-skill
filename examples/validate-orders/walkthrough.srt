@@ -1,0 +1,199 @@
+1
+00:00:00,600 --> 00:00:03,441
+This pull request adds server-side validation to
+
+2
+00:00:03,441 --> 00:00:05,875
+the orders endpoint, so bad input returns
+
+3
+00:00:05,875 --> 00:00:08,252
+a clear four hundred instead of crashing
+
+4
+00:00:08,252 --> 00:00:09,644
+with a five hundred.
+
+5
+00:00:12,633 --> 00:00:14,924
+Let's start with the happy path,
+
+6
+00:00:14,924 --> 00:00:17,631
+because nothing should change here.
+
+7
+00:00:17,631 --> 00:00:20,199
+On the orders page the status starts
+
+8
+00:00:20,199 --> 00:00:20,823
+idle.
+
+9
+00:00:20,823 --> 00:00:22,142
+When I click Save,
+
+10
+00:00:22,142 --> 00:00:24,710
+the status reads Saved with HTTP two
+
+11
+00:00:24,710 --> 00:00:27,695
+hundred, exactly as before this change.
+
+12
+00:00:30,700 --> 00:00:32,694
+Here is the core of the change,
+
+13
+00:00:32,694 --> 00:00:34,065
+in create dot t s.
+
+14
+00:00:34,065 --> 00:00:37,056
+Instead of inserting the request body directly,
+
+15
+00:00:37,056 --> 00:00:39,112
+we call validate Order first.
+
+16
+00:00:39,112 --> 00:00:41,418
+If validation fails we return a four
+
+17
+00:00:41,418 --> 00:00:44,035
+hundred with the specific error and never
+
+18
+00:00:44,035 --> 00:00:45,344
+reach the insert.
+
+19
+00:00:45,344 --> 00:00:47,712
+On success we insert the parsed value
+
+20
+00:00:47,712 --> 00:00:49,456
+and return a two oh one.
+
+21
+00:00:52,466 --> 00:00:55,355
+The validator itself lives in validate dot
+
+22
+00:00:55,355 --> 00:00:55,893
+t s.
+
+23
+00:00:55,893 --> 00:00:58,043
+First it ensures the body is an
+
+24
+00:00:58,043 --> 00:00:58,782
+object.
+
+25
+00:00:58,782 --> 00:01:01,067
+Next it checks that quantity is a
+
+26
+00:01:01,067 --> 00:01:04,225
+positive number, then verifies the SKU matches
+
+27
+00:01:04,225 --> 00:01:06,577
+three letters and three digits.
+
+28
+00:01:06,577 --> 00:01:08,794
+Only then does it return ok true
+
+29
+00:01:08,794 --> 00:01:10,474
+with the typed order.
+
+30
+00:01:13,466 --> 00:01:14,999
+Now the bug itself.
+
+31
+00:01:14,999 --> 00:01:16,998
+I post an empty body to slash
+
+32
+00:01:16,998 --> 00:01:18,398
+orders with curl.
+
+33
+00:01:18,398 --> 00:01:20,731
+Before this change that was a five
+
+34
+00:01:20,731 --> 00:01:22,597
+hundred with no message.
+
+35
+00:01:22,597 --> 00:01:25,063
+Now the API answers four hundred and
+
+36
+00:01:25,063 --> 00:01:27,329
+tells us exactly what is missing:
+
+37
+00:01:27,329 --> 00:01:28,995
+quantity is required.
+
+38
+00:01:32,000 --> 00:01:34,206
+Structurally this is one new step.
+
+39
+00:01:34,206 --> 00:01:36,123
+The form still posts to the same
+
+40
+00:01:36,123 --> 00:01:36,879
+endpoint.
+
+41
+00:01:36,879 --> 00:01:38,971
+validate Order now sits in front of
+
+42
+00:01:38,971 --> 00:01:41,585
+the insert, and only valid requests continue
+
+43
+00:01:41,585 --> 00:01:42,746
+to the database.
+
+44
+00:01:42,746 --> 00:01:44,780
+Nothing else in the path moved.
+
+45
+00:01:45,766 --> 00:01:48,473
+To recap: orders are validated before they
+
+46
+00:01:48,473 --> 00:01:51,242
+touch the database, invalid input returns a
+
+47
+00:01:51,242 --> 00:01:53,697
+clear four hundred, and the happy path
+
+48
+00:01:53,697 --> 00:01:54,767
+is unchanged.
+
+49
+00:01:54,767 --> 00:01:57,536
+The one follow-up is sharing the validation
+
+50
+00:01:57,536 --> 00:01:59,362
+schema with the frontend.

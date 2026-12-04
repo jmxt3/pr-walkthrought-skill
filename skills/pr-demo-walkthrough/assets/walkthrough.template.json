@@ -1,0 +1,85 @@
+{
+  "title": "Short, plain title of the change",
+  "pr": "https://github.com/OWNER/REPO/pull/0",
+  "repo": "OWNER/REPO",
+  "number": 0,
+  "type": "feature",
+  "author": "Your Name",
+  "date": "__DATE__",
+  "branch": "feature/branch-name",
+  "base": "main",
+  "status": "CI green",
+  "brand": "Project name shown in the video footer",
+  "narration_style": "Read in a calm, steady, professional tone, as the author walking a colleague through the change.",
+  "summary": {
+    "goal": "One or two sentences: what this enables for the user, and why it was needed.",
+    "before": "What was wrong or missing, and the function or path at fault.",
+    "after": "What the code does now, at the same level of detail as Before.",
+    "intro": "One spoken sentence that frames the PR. Write numbers and symbols as words.",
+    "closing": "Two spoken sentences: the recap and the one follow-up, if any."
+  },
+  "changes": [
+    {"area": "API", "files": "src/path/file.ts", "what": "One line about the change in this area"},
+    {"area": "Tests", "files": "src/path/file.test.ts", "what": "What the new tests cover; say if they fail on main"}
+  ],
+  "loc": [
+    {"section": "Core code", "add": 0, "del": 0},
+    {"section": "Tests", "add": 0, "del": 0}
+  ],
+  "steps": [
+    {
+      "id": "01",
+      "kind": "compare",
+      "title": "User-visible behaviour, before and after",
+      "claim": "The one thing this step proves.",
+      "before": "shots/01-before.png",
+      "after": "shots/01-after.png",
+      "narration": "Two to four spoken sentences for this step.",
+      "howToTest": ["Exact, copy-pasteable action 1", "Exact action 2"],
+      "prove": "The evidence line: the exact value, status code or test result that proves the claim.",
+      "facts": ["A design decision, trade-off or likely question, answered in one line."]
+    },
+    {
+      "id": "02",
+      "kind": "diff",
+      "title": "The core code change",
+      "claim": "What the diff changes, in one sentence.",
+      "filename": "src/path/file.ts",
+      "language": "ts",
+      "diff": "@@ -1,3 +1,4 @@\n context line\n-old line\n+new line\n+another new line",
+      "analogy": "One-sentence everyday comparison for what this code does.",
+      "example": {
+        "label": "Concrete input/output",
+        "in": "input value",
+        "out": "expected output"
+      },
+      "gotcha": "One line explaining the failure mode this prevents.",
+      "beats": [
+        {"when": "file", "lines": [3, 3], "title": "1. Old behavior", "note": "What used to happen"},
+        {"when": "why", "lines": [4, 5], "title": "2. New guard", "note": "What changes now"}
+      ],
+      "narration": "Name the file and function, explain what changed and why.",
+      "howToTest": ["Open src/path/file.ts in the PR's Files changed tab", "Run the test command"],
+      "prove": "Tests: N new tests pass on this branch; the regression test fails on main.",
+      "facts": []
+    },
+    {
+      "id": "03",
+      "kind": "screenshot",
+      "title": "Proof from the terminal, an API call or a diagram",
+      "claim": "What this capture proves.",
+      "shot": "shots/03-proof.png",
+      "narration": "Say what to look at and what it proves.",
+      "howToTest": ["The exact command to reproduce this output"],
+      "prove": "The exact output line that proves the claim.",
+      "facts": []
+    }
+  ],
+  "mergeDanger": {
+    "door": "two-way",
+    "blastRadius": "affected-module",
+    "note": "One line on rollback cost or compatibility."
+  },
+  "risks": ["Known limits, follow-ups, anything a reviewer will ask about."],
+  "checklist": ["App running on the right port with seed data", "Tabs open in order", "Notifications off, zoom 125%"]
+}

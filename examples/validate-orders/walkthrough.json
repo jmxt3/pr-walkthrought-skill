@@ -1,0 +1,138 @@
+{
+  "title": "Validate orders server-side",
+  "pr": "https://github.com/acme/shop/pull/123",
+  "repo": "acme/shop",
+  "number": 123,
+  "type": "bugfix",
+  "author": "João Machete",
+  "date": "2026-12-01",
+  "branch": "fix/validate-orders",
+  "base": "main",
+  "status": "CI green · 2 approvals",
+  "brand": "Acme Shop",
+  "summary": {
+    "goal": "Bad input used to crash POST /orders with a 500. The API now validates the payload first and returns a clear 400, and the UI shows the message.",
+    "before": "createOrder() inserted req.body straight into the database. A missing quantity threw inside the insert and surfaced as a 500 with no message.",
+    "after": "validateOrder() runs before the insert. Invalid payloads return 400 with a specific error; valid ones return 201 as before.",
+    "intro": "This pull request adds server-side validation to the orders endpoint, so bad input returns a clear four hundred instead of crashing with a five hundred.",
+    "closing": "To recap: orders are validated before they touch the database, invalid input returns a clear four hundred, and the happy path is unchanged. The one follow-up is sharing the validation schema with the frontend."
+  },
+  "changes": [
+    {"area": "API", "files": "src/orders/create.ts", "what": "Call validateOrder() before insert; return 400 on failure, 201 on success"},
+    {"area": "Validation", "files": "src/orders/validate.ts", "what": "New validateOrder(): required fields, quantity > 0, known SKU format"},
+    {"area": "UI", "files": "web/orders/OrderForm.tsx", "what": "Show the API error message under the Save button"},
+    {"area": "Tests", "files": "src/orders/create.test.ts", "what": "3 new cases: missing quantity, negative quantity, happy path (fails on main)"}
+  ],
+  "loc": [
+    {"section": "Core code", "add": 42, "del": 6},
+    {"section": "Tests", "add": 58, "del": 0},
+    {"section": "UI", "add": 11, "del": 2}
+  ],
+  "steps": [
+    {
+      "id": "01",
+      "kind": "compare",
+      "title": "Saving a valid order still works",
+      "claim": "The happy path is unchanged: Save shows a success status backed by HTTP 200.",
+      "before": "shots/01-before.png",
+      "after": "shots/01-after.png",
+      "narration": "Let's start with the happy path, because nothing should change here. On the orders page the status starts idle. When I click Save, the status reads Saved with HTTP two hundred, exactly as before this change.",
+      "howToTest": ["Run npm run dev and open http://localhost:3000/orders", "Fill quantity 2 and SKU ABC-123", "Click Save order and watch the status bar"],
+      "prove": "Status text changes from Idle to \"Saved ✓ (HTTP 200)\"; the request log shows POST /orders → 201.",
+      "facts": ["The success path never calls the new code path for errors, so no latency is added on valid input.", "Client-side checks stay as they were; the server is now the source of truth."],
+      "seconds": 8
+    },
+    {
+      "id": "02",
+      "kind": "diff",
+      "title": "The change in createOrder()",
+      "claim": "Invalid payloads now return 400 before the database insert.",
+      "filename": "src/orders/create.ts",
+      "language": "ts",
+      "diff": "@@ -12,6 +12,12 @@ export async function createOrder(req, res) {\n   const body = req.body;\n-  const order = await db.orders.insert(body);\n-  return res.json(order);\n+  const parsed = validateOrder(body);\n+  if (!parsed.ok) {\n+    return res.status(400).json({ error: parsed.error });\n+  }\n+  const order = await db.orders.insert(parsed.value);\n+  return res.status(201).json(order);\n }",
+      "analogy": "Like checking a boarding pass at the gate before letting someone onto the plane.",
+      "example": {
+        "label": "Bad payload",
+        "in": "POST /orders {}",
+        "out": "400 { \"error\": \"quantity is required\" }"
+      },
+      "gotcha": "Returning 200 on success was accidental before; valid inserts now explicitly return 201 Created.",
+      "beats": [
+        {"when": "instead", "lines": [3, 4], "title": "1. Old direct DB insert", "note": "Inserted req.body without checking"},
+        {"when": "validate Order", "lines": [5, 5], "title": "2. Validate payload first", "note": "Returns { ok, error } result"},
+        {"when": "four hundred", "lines": [6, 8], "title": "3. Return 400 on failure", "note": "Exits early before touching the DB"},
+        {"when": "parsed value", "lines": [9, 10], "title": "4. Insert and return 201", "note": "Writes validated data only"}
+      ],
+      "narration": "Here is the core of the change, in create dot t s. Instead of inserting the request body directly, we call validate Order first. If validation fails we return a four hundred with the specific error and never reach the insert. On success we insert the parsed value and return a two oh one.",
+      "howToTest": ["Open src/orders/create.ts in the PR's Files changed tab", "Confirm validateOrder() is called before db.orders.insert", "Run npm test -- create.test.ts"],
+      "prove": "create.test.ts: 3 new tests pass on this branch; the two error cases fail on main.",
+      "facts": ["validateOrder() returns a result object instead of throwing, so the handler has one exit per outcome.", "The 201 on success was always the intended code; the old handler returned 200 by accident."],
+      "seconds": 10
+    },
+    {
+      "id": "03",
+      "kind": "diff",
+      "title": "Inside validateOrder()",
+      "claim": "New pure helper checks object shape, positive quantity, and SKU format.",
+      "filename": "src/orders/validate.ts",
+      "language": "ts",
+      "diff": "@@ -0,0 +1,11 @@\n+export function validateOrder(input: unknown) {\n+  if (!input || typeof input !== \"object\") {\n+    return { ok: false, error: \"body must be an object\" };\n+  }\n+  const { quantity, sku } = input as Record<string, unknown>;\n+  if (typeof quantity !== \"number\" || quantity <= 0) {\n+    return { ok: false, error: \"quantity is required\" };\n+  }\n+  if (typeof sku !== \"string\" || !/^[A-Z]{3}-\\d{3}$/.test(sku)) {\n+    return { ok: false, error: \"sku must match ABC-123\" };\n+  }\n+  return { ok: true, value: { quantity, sku } };\n+}",
+      "analogy": "Like an airport security tray: check boarding pass and ID before anything enters the terminal.",
+      "example": {
+        "label": "Zero quantity",
+        "in": "{ quantity: 0, sku: \"ABC-123\" }",
+        "out": "{ ok: false, error: \"quantity is required\" }"
+      },
+      "gotcha": "Returning { ok, error } keeps control flow explicit instead of throwing untyped exceptions.",
+      "beats": [
+        {"when": "ensures", "lines": [3, 5], "title": "1. Guard missing body", "note": "Rejects null or non-object payloads"},
+        {"when": "quantity", "lines": [7, 9], "title": "2. Require positive quantity", "note": "Returns exact missing-field error"},
+        {"when": "SKU", "lines": [10, 13], "title": "3. Check SKU and return order", "note": "Enforces ABC-123 format"}
+      ],
+      "narration": "The validator itself lives in validate dot t s. First it ensures the body is an object. Next it checks that quantity is a positive number, then verifies the SKU matches three letters and three digits. Only then does it return ok true with the typed order.",
+      "howToTest": ["Open src/orders/validate.ts in the PR's Files changed tab", "Run npm test -- validate.test.ts"],
+      "prove": "validate.test.ts: 4 unit cases pass for missing body, zero quantity, bad SKU, and valid input.",
+      "facts": ["Pure function with zero database imports, so it can later be shared with the frontend."],
+      "seconds": 10
+    },
+    {
+      "id": "04",
+      "kind": "screenshot",
+      "title": "Bad input gets a clear 400",
+      "claim": "A payload without quantity returns 400 and a readable error instead of a 500.",
+      "shot": "shots/03-api-400.png",
+      "narration": "Now the bug itself. I post an empty body to slash orders with curl. Before this change that was a five hundred with no message. Now the API answers four hundred and tells us exactly what is missing: quantity is required.",
+      "howToTest": ["curl -s -X POST localhost:3000/orders -d '{}' -w '\\nHTTP %{http_code}\\n'", "Repeat with {\"quantity\": -1} and expect a 400 as well"],
+      "prove": "Response body {\"error\":\"quantity is required\"} with HTTP 400; server log shows no stack trace.",
+      "facts": ["Error messages are generated from the schema, so new rules get messages for free.", "The 500 used to leak the Postgres constraint name; that is gone."],
+      "seconds": 9
+    },
+    {
+      "id": "05",
+      "kind": "diagram",
+      "title": "Where validation sits in the request path",
+      "claim": "One new step in front of the insert; everything else is unchanged.",
+      "shot": "shots/04-flow.png",
+      "narration": "Structurally this is one new step. The form still posts to the same endpoint. validate Order now sits in front of the insert, and only valid requests continue to the database. Nothing else in the path moved.",
+      "howToTest": ["Compare the two rows of the diagram with the diff in create.ts"],
+      "prove": "The diagram matches the diff: one added call, no changed routes or schema.",
+      "facts": ["The same validator can run in the browser later, which would remove the round trip for obvious mistakes."],
+      "seconds": 8
+    }
+  ],
+  "mergeDanger": {
+    "door": "two-way",
+    "blastRadius": "orders-api",
+    "note": "Reverting restores prior behavior with no database migration."
+  },
+  "risks": [
+    "The SKU format rule is strict (ABC-123). Legacy SKUs with lowercase letters will be rejected; a migration script is in a separate PR.",
+    "Validation messages are English only for now."
+  ],
+  "checklist": [
+    "npm run dev running on port 3000 with seed data",
+    "Terminal open with the curl command pasted and ready",
+    "Browser zoom 125%, notifications off",
+    "PR open on the Files changed tab, create.ts expanded"
+  ]
+}
