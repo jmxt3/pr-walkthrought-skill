@@ -5,7 +5,7 @@ This directory is the maintained source for verifying the user-facing CLI and re
 ## Baseline preconditions
 
 - Run Doctor from the repository root (`$REPO = (Get-Location).Path`).
-- Create a fresh `$WORK` copy (`%TEMP%\verify-pr-walkthrough-$RUN_ID`) and `$PROOF` directory (`scratch\verify-pr-walkthrough-$RUN_ID`).
+- Create a fresh `$WORK` copy (`%TEMP%\verify-pr-walkthrough-$RUN_ID`) and `$PROOF` directory (`%TEMP%\verify-pr-walkthrough-proof-$RUN_ID`).
 - Pass a non-default `--port` (such as `8891`) to `build.py` so isolated runs never collide on port `8830`.
 - Use `--tts none` in automated video verification unless specifically testing TTS narration backends.
 
