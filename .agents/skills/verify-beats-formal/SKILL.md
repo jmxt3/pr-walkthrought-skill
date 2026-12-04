@@ -12,7 +12,7 @@ Exhaustively checks six invariants across bounded generated inputs directly agai
 - **Sync commit:** `7538d69` (plus working-tree verification on `code_beats.py`)
 - **Covered file:** `skills/pr-demo-walkthrough/scripts/code_beats.py`
 - **Covered functions:** `validate_step_visuals`, `is_mostly_added`, `match_phrase_time`, `resolve_beats`
-- **Tool chosen:** Zero-dependency Python bounded state-space runner (`scripts/verify_beats_invariants.py`) importing the production module directly so hand-model drift is impossible.
+- **Tool chosen:** Zero-dependency Python bounded state-space runner (`scripts/verify-beats-invariants.py`) importing the production module directly so hand-model drift is impossible.
 
 ## Verified Invariants and Bounds
 
@@ -30,7 +30,7 @@ Exhaustively checks six invariants across bounded generated inputs directly agai
 ## How to Run
 
 ```powershell
-py .agents/skills/verify-beats-formal/scripts/verify_beats_invariants.py
+py .agents/skills/verify-beats-formal/scripts/verify-beats-invariants.py
 ```
 
 - **Exit 0:** Prints `PASS I1=... I2=... I3=... I4=... I5=... I6=...`.
@@ -39,6 +39,6 @@ py .agents/skills/verify-beats-formal/scripts/verify_beats_invariants.py
 ## Interpreting Failures and Updating
 
 1. If a failure reports a real invariant violation in `code_beats.py`, keep the finding and report the counterexample rather than weakening the invariant.
-2. If you intentionally change a scheduling rule (such as `is_mostly_added` threshold `0.85` or `nlines <= 16`), update `scripts/verify_beats_invariants.py` and this `SKILL.md` only after confirming the new contract.
+2. If you intentionally change a scheduling rule (such as `is_mostly_added` threshold `0.85` or `nlines <= 16`), update `scripts/verify-beats-invariants.py` and this `SKILL.md` only after confirming the new contract.
 3. Update the `Sync commit` line above only after confirming `code_beats.py` passes at the new commit.
 4. Use `/maintain-formal-verification-skill` to keep this skill aligned after changes that bypassed it.
