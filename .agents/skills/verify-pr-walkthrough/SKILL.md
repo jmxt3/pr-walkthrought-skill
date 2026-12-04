@@ -33,7 +33,7 @@ ffmpeg -version | Select-Object -First 1
 ffprobe -version | Select-Object -First 1
 playwright-cli --version
 py skills/pr-demo-walkthrough/scripts/code_beats.py --help
-py tools/validate.py
+py .agents/skills/verify-pr-walkthrough/scripts/verify-pr-walkthrough.py
 ```
 
 On Windows, verify WSL `zip` if running `tools/package.sh`:
@@ -71,6 +71,7 @@ Get-ChildItem $PROOF
 
 ## Helpers
 
+- `.agents/skills/verify-pr-walkthrough/scripts/verify-pr-walkthrough.py`: Runs unit tests, formal beat invariants, and `tools/validate.py` (`py .agents/skills/verify-pr-walkthrough/scripts/verify-pr-walkthrough.py --help`).
 - `skills/pr-demo-walkthrough/scripts/code_beats.py`: Validates `beats`, `example`, and `visual` fields and prints resolved beat timelines (`py skills/pr-demo-walkthrough/scripts/code_beats.py --help`).
 - `skills/pr-demo-walkthrough/scripts/build.py`: Renders `report.md`, `report.html`, `report.pdf`, `SCRIPT.md`, `walkthrough.mp4`, and `walkthrough.srt` (`py skills/pr-demo-walkthrough/scripts/build.py --help`).
 - `tools/validate.py`: Enforces Agent Skills spec, byte/line budgets, and manifest version parity (`py tools/validate.py`).
