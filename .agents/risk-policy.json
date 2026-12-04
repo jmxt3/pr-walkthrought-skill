@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "defaultTier": 1,
+  "allowTier0AutoMerge": false,
+  "maxReviewRounds": 3,
+  "maxAssertionWeakeningRatio": 0.25,
+  "engineeringMcpServers": [
+    "github-mcp-server",
+    "astack_trust",
+    "chrome-devtools-mcp"
+  ],
+  "autonomy": {
+    "defaultCeiling": 2,
+    "promotion": null,
+    "auditSampleRate": 5,
+    "maxBrierScore": 0.12,
+    "ceilings": {
+      "docs": 3,
+      "tests": 3,
+      "ui": 3,
+      "skills": 3,
+      "tooling": 3,
+      "core": 3,
+      "governance": 2
+    }
+  },
+  "humanGates": {
+    "planApproval": "nontrivial",
+    "prReview": "always"
+  },
+  "prDescriptionContract": {
+    "enabled": false,
+    "requireStatechart": false,
+    "requireProofTable": true,
+    "forbidLocalLinks": true
+  },
+  "tiers": {
+    "0": {
+      "label": "low",
+      "description": "Documentation, markdown, and standalone test-only updates",
+      "globs": [
+        "**/*.md",
+        "**/*.txt",
+        "docs/**",
+        ".github/ISSUE_TEMPLATE/**"
+      ],
+      "requireHumanApproval": false
+    },
+    "1": {
+      "label": "medium",
+      "description": "Standard feature, UI, or skill updates",
+      "globs": [
+        "skills/**",
+        "src/**",
+        "app/**",
+        "sidecars/**"
+      ],
+      "requireHumanApproval": true
+    },
+    "2": {
+      "label": "high",
+      "description": "Core modules, schemas, public APIs, or configuration",
+      "globs": [
+        "scripts/**",
+        "agents/**",
+        "rules/**",
+        "package.json",
+        "plugin.json",
+        "mcp_config.json"
+      ],
+      "requireHumanApproval": true
+    },
+    "3": {
+      "label": "critical",
+      "description": "Auth, billing, migrations, hooks, CI workflows, and security policy",
+      "globs": [
+        "hooks.json",
+        "scripts/hooks/**",
+        "scripts/trust/**",
+        ".github/workflows/**",
+        ".agents/**",
+        "REVIEW.md",
+        "sidecars/*/sidecar.json",
+        "**/*auth*",
+        "**/*billing*",
+        "**/*payment*",
+        "**/*migration*",
+        "**/security*/**"
+      ],
+      "requireHumanApproval": true
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "zones": {
+    "skill_scripts": {
+      "include": ["skills/pr-demo-walkthrough/scripts/**"],
+      "publicEntry": [
+        "skills/pr-demo-walkthrough/scripts/build.py",
+        "skills/pr-demo-walkthrough/scripts/code_beats.py"
+      ]
+    },
+    "repo_tools": {
+      "include": ["tools/**"]
+    },
+    "tests": {
+      "include": ["tests/**"]
+    }
+  },
+  "importRules": [
+    {
+      "id": "keep-skill-self-contained",
+      "from": "skill_scripts",
+      "forbidImportFrom": ["repo_tools", "tests"],
+      "reason": "Distributed skill scripts under skills/pr-demo-walkthrough/scripts/ must stay self-contained."
+    }
+  ],
+  "bannedPatterns": [],
+  "shallowModuleThresholds": {
+    "maxExportsPerShallowFile": 10,
+    "minImplLinesPerExport": 5
+  }
+}
